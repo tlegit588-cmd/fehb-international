@@ -43,3 +43,8 @@
 @media (max-width: 420px) {
   .hero-image-main { height: 315px !important; min-height: 315px; max-height: 315px; }
 }
+
+
+@media (max-width: 900px) {
+  .hero-copy.reveal, .hero-visual.reveal { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+}
