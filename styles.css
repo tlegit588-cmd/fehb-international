@@ -161,3 +161,21 @@
  .hero h1{font-size:2.2rem}
  .hero-actions .btn{padding-inline:12px;font-size:10px}
 }
+
+/* FEHB WhatsApp contact control and page-load welcome prompt */
+.whatsapp-contact{position:fixed;right:22px;bottom:22px;z-index:160;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+.whatsapp-contact a,.whatsapp-contact button{pointer-events:auto}
+.floating-whatsapp{position:relative;right:auto;bottom:auto;width:64px;height:64px;padding:0;display:flex;align-items:center;justify-content:center;gap:0;border:3px solid #fff;border-radius:50%;background:#20bd69;color:#fff;box-shadow:0 8px 28px rgba(8,65,39,.3);transition:transform .2s,box-shadow .2s}
+.floating-whatsapp:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(8,65,39,.36)}
+.floating-whatsapp svg{width:34px;height:34px;display:block;flex:0 0 34px}
+.floating-whatsapp span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.whatsapp-prompt{position:relative;width:min(310px,calc(100vw - 40px));padding:19px 20px 17px;border:1px solid #dce9e1;border-radius:17px;background:#fff;color:var(--ink);box-shadow:0 14px 44px rgba(10,37,57,.2);pointer-events:auto;animation:waPromptIn .35s ease both}
+.whatsapp-prompt:after{content:"";position:absolute;right:22px;bottom:-8px;width:15px;height:15px;transform:rotate(45deg);border-right:1px solid #dce9e1;border-bottom:1px solid #dce9e1;background:#fff}
+.whatsapp-prompt strong{display:block;padding-right:18px;color:var(--navy);font:800 15px/1.35 Manrope,sans-serif}
+.whatsapp-prompt p{margin:7px 0 11px;color:#647681;font-size:12px;line-height:1.55}
+.whatsapp-prompt>a{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:12px;font-weight:800}
+.whatsapp-prompt-close{position:absolute;top:8px;right:9px;width:27px;height:27px;display:grid;place-items:center;border:0;border-radius:50%;background:#f0f4f1;color:#53636d;font-size:20px;line-height:1;cursor:pointer}
+.whatsapp-prompt.is-closing{opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+@keyframes waPromptIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.whatsapp-contact{right:15px;bottom:17px;gap:10px}.floating-whatsapp{width:58px;height:58px}.floating-whatsapp svg{width:31px;height:31px}.whatsapp-prompt{width:min(290px,calc(100vw - 36px));padding:16px 17px 15px}.whatsapp-prompt strong{font-size:14px}.whatsapp-prompt p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.whatsapp-prompt{animation:none}}
