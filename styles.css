@@ -101,3 +101,7 @@
  .hero-bottom{margin-top:auto;padding-top:14px;gap:8px}
  .hero-bottom strong{color:#fff}
 }
+
+/* Keep the full-bleed image behind content while preserving clickable slideshow controls. */
+.hero-background{pointer-events:none}
+.hero-background .slideshow-controls{pointer-events:auto}
