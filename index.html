@@ -75,24 +75,39 @@
           <div class="hero-note"><span class="note-line"></span><span data-i18n="heroNote">Local knowledge. Shared progress. Human dignity.</span></div>
         </div>
         <div class="hero-visual">
-          <div class="hero-image-main hero-slideshow" id="hero-slideshow" aria-label="FEHB community programmes photo slideshow">
-            <div class="hero-slides" aria-live="off">
-              <figure class="hero-slide is-active"><img src="assets/images/humanitarian_food_support.jpg" alt="FEHB community volunteers providing support to families" fetchpriority="high"></figure>
-              <figure class="hero-slide"><img src="assets/images/agriculture_farmer.jpg" alt="Local farmer working in a green vegetable field" loading="lazy"></figure>
-              <figure class="hero-slide"><img src="assets/images/education_classroom.jpg" alt="Students taking part in classroom learning" loading="lazy"></figure>
-              <figure class="hero-slide"><img src="assets/images/technology_robotics.jpg" alt="Young learner developing practical robotics skills" loading="lazy"></figure>
-              <figure class="hero-slide"><img src="assets/images/beauty_skincare.jpg" alt="Beauty and personal care skills training" loading="lazy"></figure>
-            </div>
-            <div class="slideshow-controls" aria-label="Slideshow controls">
-              <button class="slideshow-arrow slideshow-prev" type="button" aria-label="Previous photograph">‹</button>
-              <div class="slideshow-dots" aria-label="Choose a photograph">
-                <button class="slideshow-dot is-active" type="button" aria-label="Show photograph 1" aria-current="true"></button>
-                <button class="slideshow-dot" type="button" aria-label="Show photograph 2"></button>
-                <button class="slideshow-dot" type="button" aria-label="Show photograph 3"></button>
-                <button class="slideshow-dot" type="button" aria-label="Show photograph 4"></button>
-                <button class="slideshow-dot" type="button" aria-label="Show photograph 5"></button>
+          <div class="hero-image-main hero-slideshow" id="hero-slideshow" role="region" aria-label="FEHB programmes across our five pillars">
+            <div class="hero-slides">
+              <div class="hero-slide is-active" data-pillar="Beauty &amp; Wellness">
+                <img src="assets/images/beauty_skincare.jpg" alt="Beauty and skincare skills training" fetchpriority="high" loading="eager">
+                <span class="slide-pillar-label">Beauty &amp; Wellness</span>
               </div>
-              <button class="slideshow-arrow slideshow-next" type="button" aria-label="Next photograph">›</button>
+              <div class="hero-slide" data-pillar="Agriculture">
+                <img src="assets/images/agriculture_farmer.jpg" alt="Farmer working in a green vegetable field" loading="lazy">
+                <span class="slide-pillar-label">Agriculture</span>
+              </div>
+              <div class="hero-slide" data-pillar="Education">
+                <img src="assets/images/education_classroom.jpg" alt="Students learning together in a classroom" loading="lazy">
+                <span class="slide-pillar-label">Education</span>
+              </div>
+              <div class="hero-slide" data-pillar="Technology">
+                <img src="assets/images/technology_robotics.jpg" alt="Young learner developing practical robotics skills" loading="lazy">
+                <span class="slide-pillar-label">Technology</span>
+              </div>
+              <div class="hero-slide" data-pillar="Humanitarian Development">
+                <img src="assets/images/humanitarian_food_support.jpg" alt="Community volunteers supporting local families" loading="lazy">
+                <span class="slide-pillar-label">Humanitarian Development</span>
+              </div>
+            </div>
+            <div class="slideshow-controls">
+              <button class="slideshow-arrow slideshow-prev" type="button" aria-label="Previous pillar">‹</button>
+              <div class="slideshow-dots" aria-label="Choose a pillar">
+                <button class="slideshow-dot is-active" type="button" aria-label="Beauty and Wellness" aria-current="true"></button>
+                <button class="slideshow-dot" type="button" aria-label="Agriculture"></button>
+                <button class="slideshow-dot" type="button" aria-label="Education"></button>
+                <button class="slideshow-dot" type="button" aria-label="Technology"></button>
+                <button class="slideshow-dot" type="button" aria-label="Humanitarian Development"></button>
+              </div>
+              <button class="slideshow-arrow slideshow-next" type="button" aria-label="Next pillar">›</button>
               <button class="slideshow-pause" type="button" aria-label="Pause automatic slideshow" aria-pressed="false">Ⅱ</button>
             </div>
           </div>
