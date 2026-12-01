@@ -64,3 +64,6 @@
 .gallery-photo-grid img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 .gallery-photo-grid figure:hover img{transform:scale(1.045)}
 @media(max-width:680px){.community-gallery-grid{grid-template-columns:1fr;gap:13px}.gallery-pillar:last-child{grid-column:auto}.gallery-pillar{padding:15px}.gallery-photo-grid{gap:7px}.gallery-heading{margin-bottom:24px}}
+
+/* Keep the new gallery hidden until the extracted FEHB image files are uploaded. */
+.community-gallery-section{display:none}
