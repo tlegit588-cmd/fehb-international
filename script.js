@@ -42,18 +42,37 @@
   const form = document.getElementById("contact-form");
   const formNote = document.getElementById("form-note");
 
+  const pillars = [
+    {key:"p1Title",name:"Beauty & Wellness",src:"assets/images/beauty_skincare.jpg",alt:"Beauty and skincare skills training",description:"Building confidence through practical skills and opportunity."},
+    {key:"p2Title",name:"Agriculture",src:"assets/images/agriculture_farmer.jpg",alt:"Farmer working in a green vegetable field",description:"Growing sustainable livelihoods and stronger food systems."},
+    {key:"p3Title",name:"Education",src:"assets/images/education_classroom.jpg",alt:"Students learning together in a classroom",description:"Opening pathways through learning and knowledge."},
+    {key:"p4Title",name:"Technology",src:"assets/images/technology_robotics.jpg",alt:"Young learner developing practical robotics skills",description:"Building digital confidence and future-ready skills."},
+    {key:"p5Title",name:"Humanitarian Development",src:"assets/images/humanitarian_food_support.jpg",alt:"Community volunteers supporting local families",description:"Standing alongside people with dignity and care."}
+  ];
+  let currentSlide = 0;
+  let slideTimer = null;
+  let slidePaused = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const slideRoot = document.getElementById("hero-slideshow");
+  const slideImage = document.getElementById("hero-slide-image");
+  const slideTitle = document.getElementById("hero-slide-pillar");
+  const slideDescription = document.getElementById("hero-slide-description");
+  const slideDots = Array.from(document.querySelectorAll(".slideshow-dot"));
+  const slideCurrent = document.getElementById("slide-current");
+
   function closeMenu() {
     nav.classList.remove("open");
     menuToggle.setAttribute("aria-expanded", "false");
   }
-
   menuToggle.addEventListener("click", function () {
-    const isOpen = nav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    const open = nav.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", String(open));
   });
   nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
   document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
 
+  function updateSlideshowLanguage(dictionary) {
+    if (slideTitle) slideTitle.textContent = dictionary[pillars[currentSlide].key] || pillars[currentSlide].name;
+  }
   function setLanguage(lang) {
     const dictionary = translations[lang] || translations.en;
     document.documentElement.lang = lang in translations ? lang : "en";
@@ -67,6 +86,60 @@
     });
     languageSelect.value = lang in translations ? lang : "en";
     try { localStorage.setItem("fehb-language", languageSelect.value); } catch (_) {}
+    updateSlideshowLanguage(dictionary);
+  }
+
+  function showSlide(index) {
+    currentSlide = (index + pillars.length) % pillars.length;
+    const item = pillars[currentSlide];
+    if (slideRoot) slideRoot.classList.add("is-changing");
+    slideImage.src = item.src;
+    slideImage.alt = item.alt;
+    slideTitle.textContent = item.name;
+    slideDescription.textContent = item.description;
+    const dictionary = translations[languageSelect.value] || translations.en;
+    updateSlideshowLanguage(dictionary);
+    if (slideCurrent) slideCurrent.textContent = String(currentSlide + 1).padStart(2, "0");
+    slideDots.forEach((dot, i) => {
+      const active = i === currentSlide;
+      dot.classList.toggle("is-active", active);
+      if (active) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+    window.setTimeout(() => slideRoot && slideRoot.classList.remove("is-changing"), 220);
+  }
+  function stopSlideshow() {
+    if (slideTimer !== null) window.clearInterval(slideTimer);
+    slideTimer = null;
+  }
+  function startSlideshow() {
+    stopSlideshow();
+    if (!slidePaused && !document.hidden && slideRoot) {
+      slideTimer = window.setInterval(() => showSlide(currentSlide + 1), 5000);
+    }
+  }
+  const prevButton = document.querySelector(".slideshow-prev");
+  const nextButton = document.querySelector(".slideshow-next");
+  const pauseButton = document.querySelector(".slideshow-pause");
+  function updatePauseButton() {
+    if (!pauseButton) return;
+    pauseButton.textContent = slidePaused ? "▶" : "Ⅱ";
+    pauseButton.setAttribute("aria-pressed", String(slidePaused));
+    pauseButton.setAttribute("aria-label", slidePaused ? "Play automatic slideshow" : "Pause automatic slideshow");
+  }
+  if (slideRoot && slideImage && slideTitle && slideDescription && slideDots.length === 5) {
+    prevButton.addEventListener("click", () => { showSlide(currentSlide - 1); startSlideshow(); });
+    nextButton.addEventListener("click", () => { showSlide(currentSlide + 1); startSlideshow(); });
+    slideDots.forEach((dot, i) => dot.addEventListener("click", () => { showSlide(i); startSlideshow(); }));
+    pauseButton.addEventListener("click", () => { slidePaused = !slidePaused; updatePauseButton(); startSlideshow(); });
+    slideRoot.addEventListener("mouseenter", stopSlideshow);
+    slideRoot.addEventListener("mouseleave", startSlideshow);
+    slideRoot.addEventListener("focusin", stopSlideshow);
+    slideRoot.addEventListener("focusout", event => { if (!slideRoot.contains(event.relatedTarget)) startSlideshow(); });
+    document.addEventListener("visibilitychange", startSlideshow);
+    showSlide(0);
+    updatePauseButton();
+    startSlideshow();
   }
 
   languageSelect.addEventListener("change", event => setLanguage(event.target.value));
@@ -75,7 +148,7 @@
   setLanguage(initialLanguage);
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  form.addEventListener("submit", function (event) {
+  if (form) form.addEventListener("submit", function (event) {
     event.preventDefault();
     const data = new FormData(form);
     const name = String(data.get("name") || "").trim();
@@ -83,78 +156,65 @@
     const subject = String(data.get("subject") || "").trim() || "Website enquiry — FEHB Organization";
     const message = String(data.get("message") || "").trim();
     const dictionary = translations[languageSelect.value] || translations.en;
-
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
       formNote.textContent = dictionary.formError;
       return;
     }
     const body = "Name: " + name + "\nEmail: " + email + "\n\n" + message;
     formNote.textContent = dictionary.formOpening;
-    window.location.href = "mailto:info@fehborganization.org?subject=" +
-      encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    window.location.href = "mailto:info@fehborganization.org?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   });
 
-
-  // FEHB five-pillar slideshow using one image element (prevents stacked photos).
-  (function initFehbPillarSlideshow() {
-    const root = document.getElementById("hero-slideshow");
-    if (!root) return;
-    const image = root.querySelector("#hero-slide-image");
-    const label = root.querySelector("#hero-slide-pillar");
-    const dots = Array.from(root.querySelectorAll(".slideshow-dot"));
-    const previous = root.querySelector(".slideshow-prev");
-    const next = root.querySelector(".slideshow-next");
-    const pauseButton = root.querySelector(".slideshow-pause");
-    if (!image || !label || dots.length !== 5 || !previous || !next || !pauseButton) return;
-
-    const pillars = [
-      {name:"Beauty & Wellness", src:"assets/images/beauty_skincare.jpg", alt:"Beauty and skincare skills training"},
-      {name:"Agriculture", src:"assets/images/agriculture_farmer.jpg", alt:"Farmer working in a green vegetable field"},
-      {name:"Education", src:"assets/images/education_classroom.jpg", alt:"Students learning together in a classroom"},
-      {name:"Technology", src:"assets/images/technology_robotics.jpg", alt:"Young learner developing practical robotics skills"},
-      {name:"Humanitarian Development", src:"assets/images/humanitarian_food_support.jpg", alt:"Community volunteers supporting local families"}
-    ];
-    let current = 0;
-    let paused = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let timer = null;
-
-    function show(index) {
-      current = (index + pillars.length) % pillars.length;
-      const item = pillars[current];
-      image.src = item.src;
-      image.alt = item.alt;
-      label.textContent = item.name;
-      dots.forEach((dot, i) => {
-        const active = i === current;
-        dot.classList.toggle("is-active", active);
-        if (active) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
+  document.querySelectorAll("[data-gallery-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.galleryFilter;
+      document.querySelectorAll("[data-gallery-filter]").forEach(item => {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
       });
-    }
-    function stop() {
-      if (timer !== null) window.clearInterval(timer);
-      timer = null;
-    }
-    function play() {
-      stop();
-      if (!paused && !document.hidden) timer = window.setInterval(() => show(current + 1), 4500);
-    }
-    function updatePause() {
-      pauseButton.textContent = paused ? "▶" : "Ⅱ";
-      pauseButton.setAttribute("aria-pressed", String(paused));
-      pauseButton.setAttribute("aria-label", paused ? "Play automatic slideshow" : "Pause automatic slideshow");
-    }
-    previous.addEventListener("click", () => { show(current - 1); play(); });
-    next.addEventListener("click", () => { show(current + 1); play(); });
-    dots.forEach((dot, i) => dot.addEventListener("click", () => { show(i); play(); }));
-    pauseButton.addEventListener("click", () => { paused = !paused; updatePause(); play(); });
-    root.addEventListener("mouseenter", stop);
-    root.addEventListener("mouseleave", play);
-    root.addEventListener("focusin", stop);
-    root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) play(); });
-    document.addEventListener("visibilitychange", play);
-    show(0);
-    updatePause();
-    play();
-  })();
+      document.querySelectorAll(".gallery-item").forEach(item => {
+        item.hidden = filter !== "all" && item.dataset.galleryCategory !== filter;
+      });
+    });
+  });
+
+  const lightbox = document.getElementById("image-lightbox");
+  const lightboxImage = document.getElementById("lightbox-image");
+  const lightboxCaption = document.getElementById("lightbox-caption");
+  document.querySelectorAll(".gallery-item").forEach(item => {
+    item.addEventListener("click", () => {
+      lightboxImage.src = item.dataset.fullImage;
+      lightboxImage.alt = item.querySelector("img").alt;
+      lightboxCaption.textContent = item.querySelector("span").textContent.trim();
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+    });
+  });
+  document.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("click", event => { if (event.target === lightbox) lightbox.close(); });
+
+  const progress = document.getElementById("scroll-progress");
+  const backTop = document.querySelector(".back-to-top");
+  function updateScrollUI() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (maxScroll > 0 ? window.scrollY / maxScroll * 100 : 0) + "%";
+    backTop.classList.toggle("is-visible", window.scrollY > 500);
+  }
+  window.addEventListener("scroll", updateScrollUI, {passive:true});
+  updateScrollUI();
+
+  const revealItems = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold:.12});
+    revealItems.forEach(item => observer.observe(item));
+  } else {
+    revealItems.forEach(item => item.classList.add("is-visible"));
+  }
 })();
