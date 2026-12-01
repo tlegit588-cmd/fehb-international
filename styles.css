@@ -47,3 +47,20 @@
 
 /* Strategic affiliate section */
 .partners-section{background:#f4f7f4}.partners-heading{max-width:760px;margin-bottom:34px}.partners-heading>p{max-width:700px;color:var(--muted)}.affiliate-card{display:grid;grid-template-columns:160px 1fr;gap:30px;align-items:center;padding:34px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}.affiliate-monogram{width:132px;height:132px;display:grid;place-items:center;border-radius:50%;background:var(--navy);border:5px solid var(--gold);color:var(--gold);font:800 54px Manrope}.affiliate-label{color:var(--green);font-size:10px;font-weight:800;letter-spacing:.15em}.affiliate-copy h3{margin:9px 0;font-size:27px}.affiliate-copy p{max-width:760px;color:var(--muted);font-size:13px}.affiliate-copy .btn{margin-top:8px}@media(max-width:700px){.affiliate-card{grid-template-columns:1fr;padding:24px}.affiliate-monogram{width:96px;height:96px;font-size:40px}}
+
+
+/* FEHB community photo gallery */
+.community-gallery-section{background:#f4f8f5;overflow:hidden}
+.gallery-heading{align-items:end;margin-bottom:38px}
+.gallery-heading>p{max-width:430px;color:var(--muted)}
+.community-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gallery-pillar{min-width:0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 34px rgba(16,43,70,.06)}
+.gallery-pillar:last-child{grid-column:1/-1}
+.gallery-pillar-heading{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.gallery-pillar-heading>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:800}
+.gallery-pillar-heading h3{margin:0;font-size:1.08rem}
+.gallery-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gallery-photo-grid figure{margin:0;overflow:hidden;border-radius:13px;background:#edf2ef;aspect-ratio:4/3}
+.gallery-photo-grid img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.gallery-photo-grid figure:hover img{transform:scale(1.045)}
+@media(max-width:680px){.community-gallery-grid{grid-template-columns:1fr;gap:13px}.gallery-pillar:last-child{grid-column:auto}.gallery-pillar{padding:15px}.gallery-photo-grid{gap:7px}.gallery-heading{margin-bottom:24px}}
