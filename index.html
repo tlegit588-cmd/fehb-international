@@ -22,128 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
-  <style id="fehb-hero-slideshow-critical">
-    /* Critical slideshow layout: embedded in the page to avoid stale stylesheet rules. */
-    #hero-slideshow.hero-image-main {
-      position: relative !important;
-      display: block !important;
-      width: 100% !important;
-      height: clamp(340px, 43vw, 520px) !important;
-      min-height: 340px !important;
-      overflow: hidden !important;
-      isolation: isolate !important;
-    }
-    #hero-slideshow .hero-slides {
-      position: absolute !important;
-      inset: 0 !important;
-      display: block !important;
-      width: 100% !important;
-      height: 100% !important;
-      overflow: hidden !important;
-      border-radius: inherit !important;
-    }
-    #hero-slideshow .hero-slide {
-      position: absolute !important;
-      inset: 0 !important;
-      display: block !important;
-      width: 100% !important;
-      height: 100% !important;
-      margin: 0 !important;
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-      transition: opacity .6s ease, visibility .6s ease !important;
-    }
-    #hero-slideshow .hero-slide.is-active {
-      opacity: 1 !important;
-      visibility: visible !important;
-      pointer-events: auto !important;
-    }
-    #hero-slideshow .hero-slide img {
-      position: absolute !important;
-      inset: 0 !important;
-      display: block !important;
-      width: 100% !important;
-      height: 100% !important;
-      max-width: none !important;
-      object-fit: cover !important;
-      object-position: center !important;
-    }
-    #hero-slideshow .slide-pillar-label {
-      position: absolute !important;
-      z-index: 3 !important;
-      left: 16px !important;
-      bottom: 68px !important;
-      display: inline-flex !important;
-      width: auto !important;
-      max-width: calc(100% - 32px) !important;
-      padding: 10px 15px !important;
-      border-radius: 999px !important;
-      background: rgba(16,43,70,.82) !important;
-      color: #fff !important;
-      font: 700 12px/1.3 Manrope, sans-serif !important;
-    }
-    #hero-slideshow .slideshow-controls {
-      position: absolute !important;
-      z-index: 5 !important;
-      left: 50% !important;
-      bottom: 14px !important;
-      transform: translateX(-50%) !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 8px !important;
-      width: max-content !important;
-      max-width: calc(100% - 20px) !important;
-      padding: 7px 10px !important;
-      border-radius: 999px !important;
-      background: rgba(16,43,70,.82) !important;
-    }
-    #hero-slideshow .slideshow-arrow,
-    #hero-slideshow .slideshow-pause {
-      display: grid !important;
-      place-items: center !important;
-      width: 30px !important;
-      height: 30px !important;
-      flex: 0 0 30px !important;
-      border: 0 !important;
-      border-radius: 50% !important;
-      background: rgba(255,255,255,.18) !important;
-      color: #fff !important;
-      cursor: pointer !important;
-    }
-    #hero-slideshow .slideshow-dots {
-      display: flex !important;
-      align-items: center !important;
-      gap: 7px !important;
-    }
-    #hero-slideshow .slideshow-dot {
-      display: block !important;
-      width: 8px !important;
-      height: 8px !important;
-      min-width: 8px !important;
-      padding: 0 !important;
-      border: 0 !important;
-      border-radius: 50% !important;
-      background: rgba(255,255,255,.6) !important;
-      cursor: pointer !important;
-    }
-    #hero-slideshow .slideshow-dot.is-active {
-      width: 20px !important;
-      border-radius: 8px !important;
-      background: #fff !important;
-    }
-    @media (max-width: 700px) {
-      #hero-slideshow.hero-image-main { height: 390px !important; min-height: 390px !important; }
-      #hero-slideshow .slide-pillar-label { left: 12px !important; bottom: 62px !important; font-size: 11px !important; }
-      #hero-slideshow .slideshow-controls { bottom: 12px !important; gap: 6px !important; padding: 6px 8px !important; }
-      #hero-slideshow .slideshow-arrow,
-      #hero-slideshow .slideshow-pause { width: 27px !important; height: 27px !important; flex-basis: 27px !important; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #hero-slideshow .hero-slide { transition: none !important; }
-    }
-  </style>
+  
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -197,40 +76,20 @@
           <div class="hero-note"><span class="note-line"></span><span data-i18n="heroNote">Local knowledge. Shared progress. Human dignity.</span></div>
         </div>
         <div class="hero-visual">
-          <div class="hero-image-main hero-slideshow" id="hero-slideshow" role="region" aria-label="FEHB programmes across our five pillars">
-            <div class="hero-slides">
-              <div class="hero-slide is-active" data-pillar="Beauty &amp; Wellness">
-                <img src="assets/images/beauty_skincare.jpg" alt="Beauty and skincare skills training" fetchpriority="high" loading="eager">
-                <span class="slide-pillar-label">Beauty &amp; Wellness</span>
-              </div>
-              <div class="hero-slide" data-pillar="Agriculture">
-                <img src="assets/images/agriculture_farmer.jpg" alt="Farmer working in a green vegetable field" loading="lazy">
-                <span class="slide-pillar-label">Agriculture</span>
-              </div>
-              <div class="hero-slide" data-pillar="Education">
-                <img src="assets/images/education_classroom.jpg" alt="Students learning together in a classroom" loading="lazy">
-                <span class="slide-pillar-label">Education</span>
-              </div>
-              <div class="hero-slide" data-pillar="Technology">
-                <img src="assets/images/technology_robotics.jpg" alt="Young learner developing practical robotics skills" loading="lazy">
-                <span class="slide-pillar-label">Technology</span>
-              </div>
-              <div class="hero-slide" data-pillar="Humanitarian Development">
-                <img src="assets/images/humanitarian_food_support.jpg" alt="Community volunteers supporting local families" loading="lazy">
-                <span class="slide-pillar-label">Humanitarian Development</span>
-              </div>
-            </div>
-            <div class="slideshow-controls">
-              <button class="slideshow-arrow slideshow-prev" type="button" aria-label="Previous pillar">‹</button>
-              <div class="slideshow-dots" aria-label="Choose a pillar">
+          <div class="hero-image-main hero-slideshow" id="hero-slideshow" role="region" aria-label="FEHB programmes across our five pillars" style="position:relative;display:block;width:100%;height:390px;min-height:390px;overflow:hidden;">
+            <img id="hero-slide-image" src="assets/images/beauty_skincare.jpg" alt="Beauty and skincare skills training" fetchpriority="high" loading="eager" style="display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;">
+            <span id="hero-slide-pillar" class="slide-pillar-label" style="position:absolute;z-index:3;left:12px;bottom:62px;padding:10px 15px;border-radius:999px;background:rgba(16,43,70,.84);color:#fff;font-weight:700;font-size:12px;">Beauty &amp; Wellness</span>
+            <div class="slideshow-controls" style="position:absolute;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 20px);padding:7px 10px;border-radius:999px;background:rgba(16,43,70,.86);">
+              <button class="slideshow-arrow slideshow-prev" type="button" aria-label="Previous pillar" style="display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:21px;">‹</button>
+              <div class="slideshow-dots" aria-label="Choose a pillar" style="display:flex;align-items:center;gap:7px;">
                 <button class="slideshow-dot is-active" type="button" aria-label="Beauty and Wellness" aria-current="true"></button>
                 <button class="slideshow-dot" type="button" aria-label="Agriculture"></button>
                 <button class="slideshow-dot" type="button" aria-label="Education"></button>
                 <button class="slideshow-dot" type="button" aria-label="Technology"></button>
                 <button class="slideshow-dot" type="button" aria-label="Humanitarian Development"></button>
               </div>
-              <button class="slideshow-arrow slideshow-next" type="button" aria-label="Next pillar">›</button>
-              <button class="slideshow-pause" type="button" aria-label="Pause automatic slideshow" aria-pressed="false">Ⅱ</button>
+              <button class="slideshow-arrow slideshow-next" type="button" aria-label="Next pillar" style="display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:21px;">›</button>
+              <button class="slideshow-pause" type="button" aria-label="Pause automatic slideshow" aria-pressed="false" style="display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;">Ⅱ</button>
             </div>
           </div>
           <div class="visual-label"><span class="label-icon">✦</span><span><strong data-i18n="visualTitle">A future built together</strong><small data-i18n="visualSub">People at the heart of progress</small></span></div>
