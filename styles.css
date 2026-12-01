@@ -263,3 +263,14 @@
 #hero-slideshow .hero-slide img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
 #hero-slideshow .slideshow-controls{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center}
 @media(max-width:700px){#hero-slideshow.hero-image-main{height:390px;min-height:390px}}
+
+
+/* Single-image FEHB pillar rotator: no stacked slide elements */
+#hero-slideshow.hero-image-main{position:relative!important;display:block!important;width:100%!important;height:clamp(390px,43vw,520px)!important;min-height:390px!important;overflow:hidden!important}
+#hero-slideshow #hero-slide-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center!important}
+#hero-slideshow #hero-slide-pillar{position:absolute!important;z-index:3!important;left:12px!important;bottom:62px!important;display:inline-block!important;padding:10px 15px!important;border-radius:999px!important;background:rgba(16,43,70,.84)!important;color:#fff!important;font-weight:700!important}
+#hero-slideshow .slideshow-controls{position:absolute!important;z-index:5!important;left:50%!important;bottom:12px!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;width:max-content!important;max-width:calc(100% - 20px)!important}
+#hero-slideshow .slideshow-dots{display:flex!important;align-items:center!important;gap:7px!important}
+#hero-slideshow .slideshow-dot{display:block!important;width:8px!important;height:8px!important;min-width:8px!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.65)!important}
+#hero-slideshow .slideshow-dot.is-active{width:20px!important;border-radius:8px!important;background:#fff!important}
+@media(max-width:700px){#hero-slideshow.hero-image-main{height:390px!important;min-height:390px!important}}
