@@ -95,78 +95,67 @@
   });
 
 
-  // Accessible FEHB homepage slideshow with automatic rotation and manual controls.
-  const slideshow = document.getElementById("hero-slideshow");
-  if (slideshow) {
-    const slides = Array.from(slideshow.querySelectorAll(".hero-slide"));
-    const dots = Array.from(slideshow.querySelectorAll(".slideshow-dot"));
-    const previous = slideshow.querySelector(".slideshow-prev");
-    const next = slideshow.querySelector(".slideshow-next");
-    const pause = slideshow.querySelector(".slideshow-pause");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let activeSlide = 0;
-    let timer = null;
-    let paused = reducedMotion.matches;
+  // FEHB five-pillar hero slideshow: isolated so other page features cannot block it.
+  (function initFehbPillarSlideshow() {
+    const root = document.getElementById("hero-slideshow");
+    if (!root) return;
 
-    function showSlide(index) {
-      activeSlide = (index + slides.length) % slides.length;
+    const slides = Array.from(root.querySelectorAll(".hero-slide"));
+    const dots = Array.from(root.querySelectorAll(".slideshow-dot"));
+    const previous = root.querySelector(".slideshow-prev");
+    const next = root.querySelector(".slideshow-next");
+    const pauseButton = root.querySelector(".slideshow-pause");
+    if (!slides.length || !dots.length || !previous || !next || !pauseButton) return;
+
+    let current = Math.max(0, slides.findIndex(slide => slide.classList.contains("is-active")));
+    let paused = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer = null;
+
+    function display(index) {
+      current = (index + slides.length) % slides.length;
       slides.forEach((slide, i) => {
-        const active = i === activeSlide;
+        const active = i === current;
         slide.classList.toggle("is-active", active);
-        slide.setAttribute("aria-hidden", String(!active));
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
       });
       dots.forEach((dot, i) => {
-        const active = i === activeSlide;
+        const active = i === current;
         dot.classList.toggle("is-active", active);
         if (active) dot.setAttribute("aria-current", "true");
         else dot.removeAttribute("aria-current");
       });
     }
 
-    function stopTimer() {
-      if (timer !== null) {
-        window.clearInterval(timer);
-        timer = null;
+    function stop() {
+      if (timer !== null) window.clearInterval(timer);
+      timer = null;
+    }
+
+    function play() {
+      stop();
+      if (!paused && !document.hidden && slides.length > 1) {
+        timer = window.setInterval(() => display(current + 1), 4500);
       }
     }
 
-    function startTimer() {
-      stopTimer();
-      if (paused || document.hidden || slides.length < 2) return;
-      timer = window.setInterval(() => showSlide(activeSlide + 1), 5000);
+    function updatePause() {
+      pauseButton.textContent = paused ? "▶" : "Ⅱ";
+      pauseButton.setAttribute("aria-pressed", String(paused));
+      pauseButton.setAttribute("aria-label", paused ? "Play automatic slideshow" : "Pause automatic slideshow");
     }
 
-    function updatePauseButton() {
-      pause.setAttribute("aria-pressed", String(paused));
-      pause.setAttribute("aria-label", paused ? "Play automatic slideshow" : "Pause automatic slideshow");
-      pause.textContent = paused ? "▶" : "Ⅱ";
-    }
+    previous.addEventListener("click", () => { display(current - 1); play(); });
+    next.addEventListener("click", () => { display(current + 1); play(); });
+    dots.forEach((dot, i) => dot.addEventListener("click", () => { display(i); play(); }));
+    pauseButton.addEventListener("click", () => { paused = !paused; updatePause(); play(); });
+    root.addEventListener("mouseenter", stop);
+    root.addEventListener("mouseleave", play);
+    root.addEventListener("focusin", stop);
+    root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) play(); });
+    document.addEventListener("visibilitychange", play);
 
-    previous.addEventListener("click", () => { showSlide(activeSlide - 1); startTimer(); });
-    next.addEventListener("click", () => { showSlide(activeSlide + 1); startTimer(); });
-    dots.forEach((dot, i) => dot.addEventListener("click", () => { showSlide(i); startTimer(); }));
-    pause.addEventListener("click", () => {
-      paused = !paused;
-      updatePauseButton();
-      startTimer();
-    });
-    slideshow.addEventListener("mouseenter", stopTimer);
-    slideshow.addEventListener("mouseleave", startTimer);
-    slideshow.addEventListener("focusin", stopTimer);
-    slideshow.addEventListener("focusout", event => {
-      if (!slideshow.contains(event.relatedTarget)) startTimer();
-    });
-    document.addEventListener("visibilitychange", startTimer);
-    if (reducedMotion.addEventListener) {
-      reducedMotion.addEventListener("change", event => {
-        if (event.matches) paused = true;
-        updatePauseButton();
-        startTimer();
-      });
-    }
-    updatePauseButton();
-    showSlide(0);
-    startTimer();
-  }
-
+    display(current);
+    updatePause();
+    play();
+  })();
 })();
