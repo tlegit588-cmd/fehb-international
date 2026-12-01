@@ -95,29 +95,35 @@
   });
 
 
-  // FEHB five-pillar hero slideshow: isolated so other page features cannot block it.
+  // FEHB five-pillar slideshow using one image element (prevents stacked photos).
   (function initFehbPillarSlideshow() {
     const root = document.getElementById("hero-slideshow");
     if (!root) return;
-
-    const slides = Array.from(root.querySelectorAll(".hero-slide"));
+    const image = root.querySelector("#hero-slide-image");
+    const label = root.querySelector("#hero-slide-pillar");
     const dots = Array.from(root.querySelectorAll(".slideshow-dot"));
     const previous = root.querySelector(".slideshow-prev");
     const next = root.querySelector(".slideshow-next");
     const pauseButton = root.querySelector(".slideshow-pause");
-    if (!slides.length || !dots.length || !previous || !next || !pauseButton) return;
+    if (!image || !label || dots.length !== 5 || !previous || !next || !pauseButton) return;
 
-    let current = Math.max(0, slides.findIndex(slide => slide.classList.contains("is-active")));
+    const pillars = [
+      {name:"Beauty & Wellness", src:"assets/images/beauty_skincare.jpg", alt:"Beauty and skincare skills training"},
+      {name:"Agriculture", src:"assets/images/agriculture_farmer.jpg", alt:"Farmer working in a green vegetable field"},
+      {name:"Education", src:"assets/images/education_classroom.jpg", alt:"Students learning together in a classroom"},
+      {name:"Technology", src:"assets/images/technology_robotics.jpg", alt:"Young learner developing practical robotics skills"},
+      {name:"Humanitarian Development", src:"assets/images/humanitarian_food_support.jpg", alt:"Community volunteers supporting local families"}
+    ];
+    let current = 0;
     let paused = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let timer = null;
 
-    function display(index) {
-      current = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => {
-        const active = i === current;
-        slide.classList.toggle("is-active", active);
-        slide.setAttribute("aria-hidden", active ? "false" : "true");
-      });
+    function show(index) {
+      current = (index + pillars.length) % pillars.length;
+      const item = pillars[current];
+      image.src = item.src;
+      image.alt = item.alt;
+      label.textContent = item.name;
       dots.forEach((dot, i) => {
         const active = i === current;
         dot.classList.toggle("is-active", active);
@@ -125,36 +131,29 @@
         else dot.removeAttribute("aria-current");
       });
     }
-
     function stop() {
       if (timer !== null) window.clearInterval(timer);
       timer = null;
     }
-
     function play() {
       stop();
-      if (!paused && !document.hidden && slides.length > 1) {
-        timer = window.setInterval(() => display(current + 1), 4500);
-      }
+      if (!paused && !document.hidden) timer = window.setInterval(() => show(current + 1), 4500);
     }
-
     function updatePause() {
       pauseButton.textContent = paused ? "▶" : "Ⅱ";
       pauseButton.setAttribute("aria-pressed", String(paused));
       pauseButton.setAttribute("aria-label", paused ? "Play automatic slideshow" : "Pause automatic slideshow");
     }
-
-    previous.addEventListener("click", () => { display(current - 1); play(); });
-    next.addEventListener("click", () => { display(current + 1); play(); });
-    dots.forEach((dot, i) => dot.addEventListener("click", () => { display(i); play(); }));
+    previous.addEventListener("click", () => { show(current - 1); play(); });
+    next.addEventListener("click", () => { show(current + 1); play(); });
+    dots.forEach((dot, i) => dot.addEventListener("click", () => { show(i); play(); }));
     pauseButton.addEventListener("click", () => { paused = !paused; updatePause(); play(); });
     root.addEventListener("mouseenter", stop);
     root.addEventListener("mouseleave", play);
     root.addEventListener("focusin", stop);
     root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) play(); });
     document.addEventListener("visibilitychange", play);
-
-    display(current);
+    show(0);
     updatePause();
     play();
   })();
