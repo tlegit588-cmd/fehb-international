@@ -64,3 +64,39 @@
 .gallery-photo-grid img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 .gallery-photo-grid figure:hover img{transform:scale(1.045)}
 @media(max-width:680px){.community-gallery-grid{grid-template-columns:1fr;gap:13px}.gallery-pillar:last-child{grid-column:auto}.gallery-pillar{padding:15px}.gallery-photo-grid{gap:7px}.gallery-heading{margin-bottom:24px}}
+
+
+/* Mobile readability fix: keep the approach section full-width */
+.approach-section,
+.approach-section .container,
+.approach-section .approach-layout,
+.approach-section .approach-heading,
+.approach-section .approach-steps,
+.approach-section .approach-steps article,
+.approach-section .approach-steps article > div {
+  min-width: 0;
+  width: 100%;
+}
+.approach-section .approach-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+@media (max-width: 700px) {
+  .approach-section .container {
+    width: min(calc(100% - var(--gutter) * 2), var(--max));
+  }
+  .approach-section .approach-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .approach-section .approach-steps article {
+    display: block;
+    padding: 22px 0;
+  }
+  .approach-section .approach-steps h3,
+  .approach-section .approach-steps p {
+    max-width: none;
+    width: 100%;
+    overflow-wrap: break-word;
+  }
+}
