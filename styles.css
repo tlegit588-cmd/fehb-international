@@ -105,3 +105,59 @@
 /* Keep the full-bleed image behind content while preserving clickable slideshow controls. */
 .hero-background{pointer-events:none}
 .hero-background .slideshow-controls{pointer-events:auto}
+
+/* Final hero cleanup: correct content alignment and remove duplicate decorative rows. */
+.hero-layout-background{
+  width:min(calc(100% - var(--gutter)*2),var(--max))!important;
+  max-width:var(--max);
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.hero-copy{width:100%;max-width:700px;margin:0}
+.hero{min-height:700px;padding:76px 0 90px}
+.hero-background .slide-caption{
+  left:auto;right:30px;bottom:82px;
+  width:min(330px,38%);
+  padding:15px 18px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:14px;
+  background:rgba(7,28,45,.58);
+  backdrop-filter:blur(9px);
+  text-align:left;
+}
+.hero-background .slideshow-controls{right:25px;bottom:22px}
+.hero-bottom,.hero-values{display:none!important}
+@media(max-width:900px){
+ .hero{min-height:690px;padding:64px 0 95px}
+ .hero-layout-background{width:min(calc(100% - var(--gutter)*2),var(--max))!important}
+ .hero-copy{max-width:680px}
+ .hero-background .slide-caption{left:auto;right:20px;bottom:82px;width:min(300px,52%)}
+ .hero-background .slideshow-controls{right:17px;bottom:18px}
+}
+@media(max-width:650px){
+ .hero{min-height:720px;padding:55px 0 110px}
+ .hero-layout-background{width:calc(100% - var(--gutter)*2)!important;margin-inline:auto!important}
+ .hero-copy{max-width:100%}
+ .hero h1{font-size:clamp(2.3rem,9.4vw,3.15rem);line-height:1.08;margin-bottom:17px}
+ .hero-lead{max-width:100%;font-size:14px;line-height:1.65}
+ .hero-actions{gap:9px;margin-top:19px}
+ .hero-actions .btn{min-height:46px;padding:10px 16px;font-size:11px}
+ .hero-note{margin-top:20px;font-size:10px}
+ .hero-background .slide-caption{
+   left:19px;right:19px;bottom:76px;width:auto;
+   padding:10px 12px;
+ }
+ .hero-background .slide-caption small{font-size:8px}
+ .hero-background .slide-caption strong{font-size:17px}
+ .hero-background .slide-caption>span{font-size:9px;line-height:1.4}
+ .hero-background .slideshow-controls{right:13px;bottom:14px;gap:5px;padding:5px 7px}
+ .hero-background .slideshow-arrow,.hero-background .slideshow-pause{width:26px;height:26px;flex-basis:26px}
+ .hero-background .slideshow-dots{gap:5px}
+ .hero-background .slideshow-dot{width:6px;height:6px}
+ .hero-background .slideshow-dot.is-active{width:15px}
+}
+@media(max-width:390px){
+ .hero{min-height:700px}
+ .hero h1{font-size:2.2rem}
+ .hero-actions .btn{padding-inline:12px;font-size:10px}
+}
