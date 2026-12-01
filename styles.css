@@ -100,3 +100,57 @@
     overflow-wrap: break-word;
   }
 }
+
+
+/* Definitive responsive layout for the How We Work content */
+.approach-section .approach-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: start;
+}
+.approach-section .approach-steps {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+.approach-section .approach-steps article {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.approach-section .approach-steps article h3,
+.approach-section .approach-steps article p {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .approach-section .approach-layout {
+    display: block;
+    width: 100%;
+  }
+  .approach-section .approach-heading {
+    width: 100%;
+    margin-bottom: 28px;
+  }
+  .approach-section .approach-steps {
+    display: block;
+    width: 100%;
+  }
+  .approach-section .approach-steps article {
+    width: 100%;
+    padding: 22px 0;
+  }
+  .approach-section .approach-steps article h3,
+  .approach-section .approach-steps article p {
+    width: 100%;
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
