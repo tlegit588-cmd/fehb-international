@@ -193,6 +193,17 @@
   document.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
   lightbox.addEventListener("click", event => { if (event.target === lightbox) lightbox.close(); });
 
+
+  // Show a small WhatsApp invitation on every page load; visitors can dismiss it.
+  const whatsappPrompt = document.getElementById("whatsapp-prompt");
+  const whatsappPromptClose = document.getElementById("whatsapp-prompt-close");
+  if (whatsappPrompt && whatsappPromptClose) {
+    whatsappPromptClose.addEventListener("click", () => {
+      whatsappPrompt.classList.add("is-closing");
+      window.setTimeout(() => whatsappPrompt.remove(), 220);
+    });
+  }
+
   const progress = document.getElementById("scroll-progress");
   const backTop = document.querySelector(".back-to-top");
   function updateScrollUI() {
