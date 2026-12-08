@@ -69,7 +69,35 @@ h1{font-size:22px;color:var(--navy);margin:0 0 6px;letter-spacing:-.02em}
     </div>
     <button type="submit" class="btn" id="loginBtn">Sign In</button>
   </form>
+  <div class="toggle"><a id="showForgot">Forgot your password?</a></div>
   <div class="toggle">First-time setup? <a id="showBootstrap">Create admin account</a></div>
+</div>
+
+<!-- PASSWORD RECOVERY CARD -->
+<div id="forgotCard" class="card hidden">
+  <div class="brand"><div class="brandmark">F</div><div class="brandname">FEHB International<small>Admin Panel</small></div></div>
+  <h1>Reset password</h1>
+  <p class="subtitle">Enter your administrator email. If the account is active, we will send a secure reset link.</p>
+  <div id="forgotAlert" class="alert"></div>
+  <form id="forgotForm">
+    <div class="field"><label for="forgotEmail">Administrator email</label><input id="forgotEmail" type="email" autocomplete="email" required></div>
+    <button class="btn" id="forgotBtn" type="submit">Send reset link</button>
+  </form>
+  <div class="toggle"><a id="forgotBack">Return to sign in</a></div>
+</div>
+
+<!-- SET NEW PASSWORD CARD -->
+<div id="resetCard" class="card hidden">
+  <div class="brand"><div class="brandmark">F</div><div class="brandname">FEHB International<small>Admin Panel</small></div></div>
+  <h1>Choose a new password</h1>
+  <p class="subtitle">Use at least 12 characters. This link can only be used once.</p>
+  <div id="resetAlert" class="alert"></div>
+  <form id="resetForm">
+    <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></div>
+    <div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></div>
+    <button class="btn" id="resetBtn" type="submit">Update password</button>
+  </form>
+  <div class="toggle"><a id="resetBack">Return to sign in</a></div>
 </div>
 
 <!-- BOOTSTRAP CARD -->
@@ -122,6 +150,13 @@ h1{font-size:22px;color:var(--navy);margin:0 0 6px;letter-spacing:-.02em}
     <div class="info-row"><span>Role</span><strong id="infoRole"></strong></div>
     <div class="info-row"><span>Status</span><strong id="infoStatus"></strong></div>
   </div>
+  <div class="dash-body">
+    <h3>Active Sessions</h3>
+    <p class="subtitle">Review devices signed in to this administrator account.</p>
+    <div id="sessionList" class="info-row">Loading sessions…</div>
+    <button class="btn secondary" id="revokeOthersBtn" type="button">Sign out other sessions</button>
+    <div id="sessionAlert" class="alert"></div>
+  </div>
   <button class="btn secondary" id="logoutBtn">Sign Out</button>
 </div>
 
@@ -139,24 +174,20 @@ function setLoading(btn, loading, text) {
 }
 
 // --- View switching ---
-function showLogin() {
-  document.getElementById("loginCard").classList.remove("hidden");
-  document.getElementById("bootstrapCard").classList.add("hidden");
-  document.getElementById("dashCard").classList.add("hidden");
+function hideCards() {
+  ["loginCard","bootstrapCard","dashCard","forgotCard","resetCard"].forEach(id => document.getElementById(id).classList.add("hidden"));
 }
-function showBootstrap() {
-  document.getElementById("loginCard").classList.add("hidden");
-  document.getElementById("bootstrapCard").classList.remove("hidden");
-  document.getElementById("dashCard").classList.add("hidden");
-}
-function showDashboard() {
-  document.getElementById("loginCard").classList.add("hidden");
-  document.getElementById("bootstrapCard").classList.add("hidden");
-  document.getElementById("dashCard").classList.remove("hidden");
-}
+function showLogin() { hideCards(); document.getElementById("loginCard").classList.remove("hidden"); }
+function showForgot() { hideCards(); document.getElementById("forgotCard").classList.remove("hidden"); }
+function showReset() { hideCards(); document.getElementById("resetCard").classList.remove("hidden"); }
+function showBootstrap() { hideCards(); document.getElementById("bootstrapCard").classList.remove("hidden"); }
+function showDashboard() { hideCards(); document.getElementById("dashCard").classList.remove("hidden"); }
 
 document.getElementById("showBootstrap").addEventListener("click", showBootstrap);
 document.getElementById("showLogin").addEventListener("click", showLogin);
+document.getElementById("showForgot").addEventListener("click", showForgot);
+document.getElementById("forgotBack").addEventListener("click", showLogin);
+document.getElementById("resetBack").addEventListener("click", showLogin);
 
 // --- Check session on load ---
 async function checkSession() {
@@ -180,6 +211,7 @@ function renderDashboard(user) {
   document.getElementById("infoRole").textContent = (user.role || "admin").replace("_", " ");
   document.getElementById("infoStatus").textContent = user.status || "active";
   showDashboard();
+  loadSessions();
 }
 
 // --- Login ---
@@ -263,7 +295,78 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
   showLogin();
 });
 
+
+// --- Password recovery request ---
+document.getElementById("forgotForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const alertEl=document.getElementById("forgotAlert"),btn=document.getElementById("forgotBtn");
+  hideAlert(alertEl);setLoading(btn,true,"Sending…");
+  try{
+    const res=await fetch(API+"/auth/password/forgot",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("forgotEmail").value})});
+    const data=await res.json();
+    if(res.ok)showAlert(alertEl,data.message||"If the account exists, reset instructions will be sent.","success");
+    else showAlert(alertEl,data.error||"Unable to request a reset.","error");
+  }catch{showAlert(alertEl,"Network error. Please try again.","error");}
+  setLoading(btn,false,"Send reset link");
+});
+
+// --- Complete password reset ---
+document.getElementById("resetForm").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  const alertEl=document.getElementById("resetAlert"),btn=document.getElementById("resetBtn");
+  const password=document.getElementById("newPassword").value;
+  if(password!==document.getElementById("confirmPassword").value){showAlert(alertEl,"The passwords do not match.","error");return;}
+  const token=new URLSearchParams(location.search).get("reset_token")||"";
+  hideAlert(alertEl);setLoading(btn,true,"Updating…");
+  try{
+    const res=await fetch(API+"/auth/password/reset",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password})});
+    const data=await res.json();
+    if(res.ok&&data.success){history.replaceState(null,"",location.pathname);showAlert(alertEl,data.message,"success");setTimeout(showLogin,1800);}
+    else showAlert(alertEl,data.error||"Password reset failed.","error");
+  }catch{showAlert(alertEl,"Network error. Please try again.","error");}
+  setLoading(btn,false,"Update password");
+});
+
+// --- Session management ---
+async function loadSessions(){
+  const list=document.getElementById("sessionList");
+  try{
+    const res=await fetch(API+"/auth/sessions",{credentials:"include"});
+    if(!res.ok){list.textContent="Unable to load sessions.";return;}
+    const data=await res.json();
+    list.innerHTML="";
+    if(!data.sessions||!data.sessions.length){list.textContent="No active sessions.";return;}
+    data.sessions.forEach(session=>{
+      const row=document.createElement("div");row.className="info-row";
+      const label=document.createElement("span");
+      label.textContent=(session.is_current?"This device":"Other session")+" · Last active "+(session.last_seen_at||"unknown");
+      const button=document.createElement("button");button.type="button";button.className="btn secondary";button.style.width="auto";button.style.padding="7px 12px";button.textContent="Revoke";
+      button.addEventListener("click",()=>revokeSession(session.session_id));
+      row.append(label,button);list.appendChild(row);
+    });
+  }catch{list.textContent="Unable to load sessions.";}
+}
+async function revokeSession(session_id){
+  const alertEl=document.getElementById("sessionAlert");hideAlert(alertEl);
+  try{
+    const res=await fetch(API+"/auth/sessions/revoke",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id})});
+    const data=await res.json();
+    if(res.ok){if(data.current_session_revoked){showLogin();return;}showAlert(alertEl,"Session revoked.","success");loadSessions();}
+    else showAlert(alertEl,data.error||"Could not revoke session.","error");
+  }catch{showAlert(alertEl,"Network error.","error");}
+}
+document.getElementById("revokeOthersBtn").addEventListener("click",async()=>{
+  const alertEl=document.getElementById("sessionAlert");hideAlert(alertEl);
+  try{
+    const res=await fetch(API+"/auth/sessions/revoke-others",{method:"POST",credentials:"include"});
+    const data=await res.json();
+    if(res.ok){showAlert(alertEl,"Other sessions have been signed out.","success");loadSessions();}
+    else showAlert(alertEl,data.error||"Could not revoke sessions.","error");
+  }catch{showAlert(alertEl,"Network error.","error");}
+});
+
 // --- Init ---
+if(new URLSearchParams(location.search).has("reset_token"))showReset();
 checkSession();
 </script>
 </body>
