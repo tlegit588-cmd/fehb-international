@@ -6,7 +6,6 @@ export interface Env {
   PASSWORD_RESET_FROM_EMAIL: string;
 }
 const SESSION_SECONDS = 43200;
-const RESET_SECONDS = 1800;
 const ITERATIONS = 310000;
 const enc = new TextEncoder();
 const origins = (env: Env) => new Set((env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean));
@@ -43,8 +42,14 @@ const sessionUser=async(req:Request,env:Env)=>{
   const t=cookie(req);if(!t)return null;const hash=await digest(t);
   const u=await env.DB.prepare("SELECT u.id,u.full_name,u.email,r.access_role AS role,u.status,s.session_id FROM staff_sessions s JOIN staff_users u ON u.id=s.user_id JOIN staff_roles r ON r.user_id=u.id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND u.status='active'").bind(hash).first<Record<string,unknown>>();
   if(u)await env.DB.prepare("UPDATE staff_sessions SET last_seen_at=datetime('now') WHERE token_hash=?").bind(hash).run();
+  if(u && !u.session_id){
+    const sessionId=crypto.randomUUID();
+    await env.DB.prepare("UPDATE staff_sessions SET session_id=? WHERE token_hash=? AND session_id IS NULL").bind(sessionId,hash).run();
+    u.session_id=sessionId;
+  }
   return u;
 };
+const requireRole=(user:Record<string,unknown>|null,allowed:string[])=>!!user&&typeof user.role==="string"&&allowed.includes(user.role);
 const resetEmail=async(env:Env,to:string,link:string)=>{
   if(!env.RESEND_API_KEY || !env.PASSWORD_RESET_FROM_EMAIL) throw new Error("Password reset email is not configured");
   const response=await fetch("https://api.resend.com/emails",{
@@ -113,7 +118,7 @@ export default { async fetch(req:Request,env:Env):Promise<Response>{
   if(url.pathname==="/api/auth/password/forgot"&&req.method==="POST"){
     if(!originOK(req,env))return fail(req,env,"Origin not allowed",403);
     const data=await body(req),email=typeof data?.email==="string"?data.email.trim().toLowerCase():"";
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return reply(req,env,{success:true,message:"If an active administrator account matches that email, password reset instructions will be sent."});
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return reply(req,env,{success:true,message:"If an active administrator account matches that email, password reset instructions will be sent."});
     const ip=req.headers.get("CF-Connecting-IP")||"unknown";
     const rateKey=await digest("password-reset|"+email+"|"+ip),now=Math.floor(Date.now()/1000);
     const rate=await env.DB.prepare("SELECT attempts,window_started_at,blocked_until FROM auth_rate_limits WHERE rate_key=?").bind(rateKey).first<{attempts:number;window_started_at:number;blocked_until:number|null}>();
@@ -182,6 +187,21 @@ export default { async fetch(req:Request,env:Env):Promise<Response>{
     const token=cookie(req);if(token){const hash=await digest(token),s=await env.DB.prepare("SELECT user_id FROM staff_sessions WHERE token_hash=?").bind(hash).first<{user_id:string}>();await env.DB.prepare("DELETE FROM staff_sessions WHERE token_hash=?").bind(hash).run();if(s)await audit(env,s.user_id,"logout");}
     return reply(req,env,{success:true},200,{"Set-Cookie":clearCookie()});
   }
+  if(url.pathname==="/api/admin/security/audit"&&req.method==="GET"){
+    const user=await sessionUser(req,env);
+    if(!user)return fail(req,env,"Not signed in",401);
+    if(!requireRole(user,["super_admin"]))return fail(req,env,"Insufficient permissions",403);
+    const rows=await env.DB.prepare("SELECT action,entity_type,entity_id,created_at FROM audit_logs ORDER BY created_at DESC LIMIT 100").all<Record<string,unknown>>();
+    return reply(req,env,{success:true,events:rows.results||[]});
+  }
   if(url.pathname.startsWith("/api/"))return fail(req,env,"This API endpoint is not implemented yet.",501);
   return reply(req,env,{error:"Not found"},404);
-} } satisfies ExportedHandler<Env>;
+},
+scheduled(_controller:ScheduledController,env:Env,ctx:ExecutionContext){
+  ctx.waitUntil(Promise.all([
+    env.DB.prepare("DELETE FROM staff_sessions WHERE expires_at<=datetime('now')").run(),
+    env.DB.prepare("DELETE FROM password_reset_tokens WHERE expires_at<=datetime('now') OR used_at IS NOT NULL").run(),
+    env.DB.prepare("DELETE FROM auth_rate_limits WHERE window_started_at<?").bind(Math.floor(Date.now()/1000)-86400).run()
+  ]));
+}
+} satisfies ExportedHandler<Env>;
