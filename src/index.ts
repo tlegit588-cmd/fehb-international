@@ -59,8 +59,7 @@ const resetEmail=async(env:Env,to:string,link:string)=>{
       from:env.PASSWORD_RESET_FROM_EMAIL,
       to:[to],
       subject:"Reset your FEHB administrator password",
-      text:"A password reset was requested for your FEHB administrator account. This link expires in 30 minutes. If you did not request this, ignore this email.\\n\\n"+link,
-      html:"<p>A password reset was requested for your FEHB administrator account.</p><p><a href=\\""+link+"\\">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>"
+      text:"A password reset was requested for your FEHB administrator account. This link expires in 30 minutes. If you did not request this, ignore this email.\\n\\n"+link
     })
   });
   if(!response.ok) throw new Error("Resend rejected password reset email: "+response.status);
