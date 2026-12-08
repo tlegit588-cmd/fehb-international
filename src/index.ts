@@ -2,8 +2,11 @@ export interface Env {
   DB: D1Database;
   ALLOWED_ORIGIN: string;
   BOOTSTRAP_SECRET: string;
+  RESEND_API_KEY: string;
+  PASSWORD_RESET_FROM_EMAIL: string;
 }
 const SESSION_SECONDS = 43200;
+const RESET_SECONDS = 1800;
 const ITERATIONS = 310000;
 const enc = new TextEncoder();
 const origins = (env: Env) => new Set((env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean));
@@ -14,7 +17,7 @@ const headers = (req: Request, env: Env) => {
     h.set("Access-Control-Allow-Origin", origin);
     h.set("Access-Control-Allow-Credentials","true");
     h.set("Access-Control-Allow-Methods","GET, POST, OPTIONS");
-    h.set("Access-Control-Allow-Headers","Content-Type, X-Bootstrap-Secret");
+    h.set("Access-Control-Allow-Headers","Content-Type, X-Bootstrap-Secret, X-CSRF-Token");
   }
   return h;
 };
@@ -38,9 +41,24 @@ const body=async(req:Request)=>{if(Number(req.headers.get("Content-Length")||"0"
 const audit=async(env:Env,id:string,action:string)=>env.DB.prepare("INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id) VALUES (?, ?, ?, 'auth', ?)").bind(crypto.randomUUID(),id,action,id).run();
 const sessionUser=async(req:Request,env:Env)=>{
   const t=cookie(req);if(!t)return null;const hash=await digest(t);
-  const u=await env.DB.prepare("SELECT u.id,u.full_name,u.email,r.access_role AS role,u.status FROM staff_sessions s JOIN staff_users u ON u.id=s.user_id JOIN staff_roles r ON r.user_id=u.id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND u.status='active'").bind(hash).first<Record<string,unknown>>();
+  const u=await env.DB.prepare("SELECT u.id,u.full_name,u.email,r.access_role AS role,u.status,s.session_id FROM staff_sessions s JOIN staff_users u ON u.id=s.user_id JOIN staff_roles r ON r.user_id=u.id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND u.status='active'").bind(hash).first<Record<string,unknown>>();
   if(u)await env.DB.prepare("UPDATE staff_sessions SET last_seen_at=datetime('now') WHERE token_hash=?").bind(hash).run();
   return u;
+};
+const resetEmail=async(env:Env,to:string,link:string)=>{
+  if(!env.RESEND_API_KEY || !env.PASSWORD_RESET_FROM_EMAIL) throw new Error("Password reset email is not configured");
+  const response=await fetch("https://api.resend.com/emails",{
+    method:"POST",
+    headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({
+      from:env.PASSWORD_RESET_FROM_EMAIL,
+      to:[to],
+      subject:"Reset your FEHB administrator password",
+      text:"A password reset was requested for your FEHB administrator account. This link expires in 30 minutes. If you did not request this, ignore this email.\\n\\n"+link,
+      html:"<p>A password reset was requested for your FEHB administrator account.</p><p><a href=\\""+link+"\\">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>"
+    })
+  });
+  if(!response.ok) throw new Error("Resend rejected password reset email: "+response.status);
 };
 export default { async fetch(req:Request,env:Env):Promise<Response>{
   const url=new URL(req.url);
@@ -83,14 +101,81 @@ export default { async fetch(req:Request,env:Env):Promise<Response>{
       return fail(req,env,"Invalid email or password",401);
     }
     await env.DB.prepare("DELETE FROM auth_rate_limits WHERE rate_key=?").bind(key).run();
-    const token=b64(crypto.getRandomValues(new Uint8Array(32))),tokenHash=await digest(token);
-    await env.DB.prepare("INSERT INTO staff_sessions (token_hash,user_id,expires_at) VALUES (?, ?, datetime('now','+12 hours'))").bind(tokenHash,user.id).run();
+    const token=b64(crypto.getRandomValues(new Uint8Array(32))),tokenHash=await digest(token),sessionId=crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO staff_sessions (token_hash,user_id,expires_at,session_id) VALUES (?, ?, datetime('now','+12 hours'),?)").bind(tokenHash,user.id,sessionId).run();
     await audit(env,String(user.id),"login");
     return reply(req,env,{success:true,user:{full_name:user.full_name,email:user.email,role:user.role,status:user.status}},200,{"Set-Cookie":setCookie(token)});
   }
   if(url.pathname==="/api/auth/me"&&req.method==="GET"){
     const user=await sessionUser(req,env);if(!user)return fail(req,env,"Not signed in",401);
     return reply(req,env,{success:true,user:{full_name:user.full_name,email:user.email,role:user.role,status:user.status}});
+  }
+  if(url.pathname==="/api/auth/password/forgot"&&req.method==="POST"){
+    if(!originOK(req,env))return fail(req,env,"Origin not allowed",403);
+    const data=await body(req),email=typeof data?.email==="string"?data.email.trim().toLowerCase():"";
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return reply(req,env,{success:true,message:"If an active administrator account matches that email, password reset instructions will be sent."});
+    const ip=req.headers.get("CF-Connecting-IP")||"unknown";
+    const rateKey=await digest("password-reset|"+email+"|"+ip),now=Math.floor(Date.now()/1000);
+    const rate=await env.DB.prepare("SELECT attempts,window_started_at,blocked_until FROM auth_rate_limits WHERE rate_key=?").bind(rateKey).first<{attempts:number;window_started_at:number;blocked_until:number|null}>();
+    if(rate?.blocked_until&&rate.blocked_until>now)return reply(req,env,{success:true,message:"If an active administrator account matches that email, password reset instructions will be sent."});
+    if(rate&&now-rate.window_started_at<900&&rate.attempts>=3){
+      await env.DB.prepare("UPDATE auth_rate_limits SET blocked_until=? WHERE rate_key=?").bind(now+900,rateKey).run();
+      return reply(req,env,{success:true,message:"If an active administrator account matches that email, password reset instructions will be sent."});
+    }
+    if(!rate||now-rate.window_started_at>=900)await env.DB.prepare("INSERT INTO auth_rate_limits (rate_key,attempts,window_started_at,blocked_until) VALUES (?,1,?,NULL) ON CONFLICT(rate_key) DO UPDATE SET attempts=1,window_started_at=excluded.window_started_at,blocked_until=NULL").bind(rateKey,now).run();
+    else await env.DB.prepare("UPDATE auth_rate_limits SET attempts=attempts+1 WHERE rate_key=?").bind(rateKey).run();
+    const user=await env.DB.prepare("SELECT id,email FROM staff_users WHERE email=? AND status='active' LIMIT 1").bind(email).first<{id:string;email:string}>();
+    if(user){
+      const token=b64(crypto.getRandomValues(new Uint8Array(32))),tokenHash=await digest(token);
+      await env.DB.prepare("INSERT INTO password_reset_tokens (token_hash,user_id,expires_at) VALUES (?, ?, datetime('now','+30 minutes'))").bind(tokenHash,user.id).run();
+      const origin=req.headers.get("Origin")!;
+      const link=new URL("/admin.html",origin);link.searchParams.set("reset_token",token);
+      try{await resetEmail(env,user.email,link.toString());}
+      catch(error){console.error("Password reset email delivery failed:",error);await env.DB.prepare("DELETE FROM password_reset_tokens WHERE token_hash=?").bind(tokenHash).run();}
+    }
+    return reply(req,env,{success:true,message:"If an active administrator account matches that email, password reset instructions will be sent."});
+  }
+  if(url.pathname==="/api/auth/password/reset"&&req.method==="POST"){
+    if(!originOK(req,env))return fail(req,env,"Origin not allowed",403);
+    const data=await body(req),token=typeof data?.token==="string"?data.token:"",password=typeof data?.password==="string"?data.password:"";
+    if(token.length<30||token.length>200||password.length<12||password.length>128)return fail(req,env,"Invalid or expired reset link, or password does not meet the minimum length.",400);
+    const tokenHash=await digest(token);
+    const reset=await env.DB.prepare("SELECT t.user_id FROM password_reset_tokens t JOIN staff_users u ON u.id=t.user_id WHERE t.token_hash=? AND t.used_at IS NULL AND t.expires_at>datetime('now') AND u.status='active'").bind(tokenHash).first<{user_id:string}>();
+    if(!reset)return fail(req,env,"This password reset link is invalid or has expired. Request a new one.",400);
+    const passwordHash=await makeHash(password);
+    await env.DB.batch([
+      env.DB.prepare("UPDATE staff_credentials SET password_hash=?,password_updated_at=datetime('now') WHERE user_id=?").bind(passwordHash,reset.user_id),
+      env.DB.prepare("UPDATE password_reset_tokens SET used_at=datetime('now') WHERE user_id=? AND used_at IS NULL").bind(reset.user_id),
+      env.DB.prepare("DELETE FROM staff_sessions WHERE user_id=?").bind(reset.user_id),
+      env.DB.prepare("INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id) VALUES (?, ?, 'password_reset_completed','auth',?)").bind(crypto.randomUUID(),reset.user_id,reset.user_id)
+    ]);
+    return reply(req,env,{success:true,message:"Password updated. Sign in with your new password."});
+  }
+  if(url.pathname==="/api/auth/sessions"&&req.method==="GET"){
+    const user=await sessionUser(req,env);if(!user)return fail(req,env,"Not signed in",401);
+    const sessions=await env.DB.prepare("SELECT session_id,created_at,last_seen_at,expires_at FROM staff_sessions WHERE user_id=? AND expires_at>datetime('now') ORDER BY last_seen_at DESC").bind(user.id).all<Record<string,unknown>>();
+    const current=String(user.session_id||"");
+    return reply(req,env,{success:true,sessions:(sessions.results||[]).map(x=>({...x,is_current:x.session_id===current}))});
+  }
+  if(url.pathname==="/api/auth/sessions/revoke"&&req.method==="POST"){
+    if(!originOK(req,env))return fail(req,env,"Origin not allowed",403);
+    const user=await sessionUser(req,env);if(!user)return fail(req,env,"Not signed in",401);
+    const data=await body(req),sessionId=typeof data?.session_id==="string"?data.session_id:"";
+    if(!sessionId)return fail(req,env,"Session ID is required",400);
+    const target=await env.DB.prepare("SELECT user_id FROM staff_sessions WHERE session_id=?").bind(sessionId).first<{user_id:string}>();
+    if(!target||target.user_id!==user.id)return fail(req,env,"Session not found",404);
+    await env.DB.prepare("DELETE FROM staff_sessions WHERE session_id=? AND user_id=?").bind(sessionId,user.id).run();
+    await audit(env,String(user.id),"session_revoked");
+    const current=sessionId===String(user.session_id||"");
+    return reply(req,env,{success:true,current_session_revoked:current},200,current?{"Set-Cookie":clearCookie()}:undefined);
+  }
+  if(url.pathname==="/api/auth/sessions/revoke-others"&&req.method==="POST"){
+    if(!originOK(req,env))return fail(req,env,"Origin not allowed",403);
+    const user=await sessionUser(req,env);if(!user)return fail(req,env,"Not signed in",401);
+    if(!user.session_id)return fail(req,env,"Current session must be renewed before managing sessions.",409);
+    await env.DB.prepare("DELETE FROM staff_sessions WHERE user_id=? AND session_id<>?").bind(user.id,user.session_id).run();
+    await audit(env,String(user.id),"other_sessions_revoked");
+    return reply(req,env,{success:true});
   }
   if(url.pathname==="/api/auth/logout"&&req.method==="POST"){
     if(!originOK(req,env))return fail(req,env,"Origin not allowed",403);
