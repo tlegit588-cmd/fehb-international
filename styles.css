@@ -179,3 +179,15 @@
 @keyframes waPromptIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:650px){.whatsapp-contact{right:15px;bottom:17px;gap:10px}.floating-whatsapp{width:58px;height:58px}.floating-whatsapp svg{width:31px;height:31px}.whatsapp-prompt{width:min(290px,calc(100vw - 36px));padding:16px 17px 15px}.whatsapp-prompt strong{font-size:14px}.whatsapp-prompt p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.whatsapp-prompt{animation:none}}
+
+
+/* FEHB official organizational profile */
+.profile-section { background: var(--surface, #f7f8fa); }
+.profile-highlight-grid, .profile-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; margin-top:2rem; }
+.profile-highlight, .profile-detail { background:#fff; border:1px solid rgba(16,43,70,.10); border-radius:18px; padding:clamp(1.25rem,3vw,2rem); box-shadow:0 12px 32px rgba(16,43,70,.045); }
+.profile-highlight h3, .profile-detail h3 { color:#102b46; margin:.5rem 0 .75rem; font-family:Manrope,sans-serif; }
+.profile-highlight p, .profile-detail p, .profile-detail li { color:#536273; line-height:1.75; }
+.profile-detail-grid { margin-top:1.25rem; }
+.profile-detail ul { padding-left:1.2rem; margin:.5rem 0 0; }
+.profile-detail li { margin:.45rem 0; }
+@media (max-width:700px) { .profile-highlight-grid, .profile-detail-grid { grid-template-columns:1fr; } }
