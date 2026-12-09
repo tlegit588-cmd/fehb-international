@@ -234,3 +234,39 @@ input:focus,textarea:focus,select:focus{border-color:var(--brand-sky)!important;
 .whatsapp-prompt-close:focus-visible{outline-color:var(--brand-sky)}
 /* Red from the emblem is intentionally reserved for tiny highlights, not large surfaces. */
 .brand-accent-dot{background:var(--brand-red)}
+
+
+/* Final institutional refinement — December 2026 */
+.hero-refined{min-height:clamp(390px,48vw,560px);padding:0;display:flex;align-items:center;background:#0b2743}
+.hero-refined .hero-background{height:100%;min-height:100%}
+.hero-refined .slide-shade{background:linear-gradient(90deg,rgba(5,25,42,.78) 0%,rgba(5,25,42,.55) 48%,rgba(5,25,42,.22) 100%),linear-gradient(0deg,rgba(5,25,42,.22),transparent 55%)}
+.hero-refined .hero-layout{position:relative;z-index:3;min-height:inherit;display:flex;align-items:center;padding-top:55px;padding-bottom:55px}
+.hero-refined .hero-copy{max-width:700px;color:#fff}
+.hero-refined .eyebrow{color:#f7e6b5;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.hero-refined h1{max-width:680px;margin:18px 0;font-family:Manrope, sans-serif;font-size:clamp(38px,5.2vw,64px);line-height:1.08;letter-spacing:-.045em;color:#fff}
+.hero-refined .hero-lead{max-width:610px;color:rgba(255,255,255,.9);font-size:clamp(15px,1.4vw,18px);line-height:1.75}
+.hero-refined .hero-actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:28px}
+.hero-refined .btn-outline{border-color:rgba(255,255,255,.8);color:#fff;background:rgba(255,255,255,.06)}
+.hero-refined .btn-outline:hover{background:#fff;color:var(--navy)}
+.hero-refined .slideshow-controls{z-index:4}
+.hero-refined .slideshow-dots{display:flex}
+.hero-refined .slideshow-controls button{touch-action:manipulation}
+.programmes-feature{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:23px 26px;margin:0 0 28px;background:#f2f7f3;border-left:4px solid var(--brand-secondary);border-radius:8px}
+.programmes-feature h3{margin:5px 0;color:var(--navy);font-size:21px}
+.programmes-feature p{margin:0;color:var(--muted);font-size:14px}
+.programme-learn-more{display:inline-flex;margin-top:14px;font-weight:800;color:var(--brand-secondary)}
+.partner-invitation{background:#f7f9f7}
+.partner-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.partner-action-grid>a{display:flex;flex-direction:column;gap:9px;min-height:112px;padding:22px;background:#fff;border:1px solid #e2eae4;border-radius:10px;color:var(--navy);text-decoration:none;transition:transform .2s,border-color .2s}
+.partner-action-grid>a:hover{transform:translateY(-3px);border-color:var(--brand-secondary)}
+.partner-action-grid strong{font-size:16px}.partner-action-grid span{font-size:13px;color:var(--muted)}
+.site-header{box-shadow:0 3px 18px rgba(11,39,67,.045)}
+.primary-nav>a{font-size:12px}
+.nav-tools select{min-height:40px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--navy);font-weight:800;padding:0 10px}
+.floating-whatsapp{right:16px;bottom:16px;width:54px;height:54px;padding:0;justify-content:center}
+.floating-whatsapp span{display:none}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+:focus-visible{outline:3px solid var(--brand-highlight);outline-offset:3px}
+@media(max-width:900px){.hero-refined{min-height:440px}.hero-refined .hero-layout{padding-top:44px;padding-bottom:60px}.partner-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.hero-refined{min-height:390px}.hero-refined h1{font-size:clamp(34px,9vw,44px);line-height:1.1}.hero-refined .hero-layout{padding-top:34px;padding-bottom:62px}.hero-refined .hero-lead{font-size:14px;line-height:1.65}.hero-refined .hero-actions{gap:9px;margin-top:20px}.hero-refined .hero-actions .btn{min-height:46px;padding:12px 15px;font-size:12px}.programmes-feature{align-items:flex-start;flex-direction:column;padding:19px}.partner-action-grid{grid-template-columns:1fr}.floating-whatsapp{width:48px;height:48px;right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
