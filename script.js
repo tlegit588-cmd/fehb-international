@@ -43,6 +43,7 @@
   const formNote = document.getElementById("form-note");
 
   const pillars = [
+    {key:"saoTomeSlide",name:"São Tomé and Príncipe",src:"assets/images/fehb-sao-tome-landscape.webp",alt:"Lush green rainforest and a dramatic forest-covered volcanic rock formation in São Tomé and Príncipe",description:"Celebrating the natural beauty and landscapes of our home."},
     {key:"p1Title",name:"Fashion & Creative Industries",src:"assets/images/beauty_tailoring.jpg",alt:"Fashion design and tailoring skills training",description:"Supporting creativity, cultural heritage and sustainable creative enterprise."},
     {key:"p2Title",name:"Agriculture",src:"assets/images/agriculture_farmer.jpg",alt:"Farmer working in a green vegetable field",description:"Growing sustainable livelihoods and stronger food systems."},
     {key:"p3Title",name:"Education",src:"assets/images/education_classroom.jpg",alt:"Students learning together in a classroom",description:"Opening pathways through learning and knowledge."},
@@ -127,7 +128,7 @@
     pauseButton.setAttribute("aria-pressed", String(slidePaused));
     pauseButton.setAttribute("aria-label", slidePaused ? "Play automatic slideshow" : "Pause automatic slideshow");
   }
-  if (slideRoot && slideImage && slideTitle && slideDescription && slideDots.length === 5) {
+  if (slideRoot && slideImage && slideTitle && slideDescription && slideDots.length === 6) {
     prevButton.addEventListener("click", () => { showSlide(currentSlide - 1); startSlideshow(); });
     nextButton.addEventListener("click", () => { showSlide(currentSlide + 1); startSlideshow(); });
     slideDots.forEach((dot, i) => dot.addEventListener("click", () => { showSlide(i); startSlideshow(); }));
