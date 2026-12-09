@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root{--navy:#102b46;--navy-deep:#091f34;--green:#18745d;--green-dark:#105744;--gold:#e6bd67;--gold-soft:#f6e8c6;--ink:#203140;--muted:#687b89;--paper:#f4f7f4;--line:#e1e8e4;--white:#fff;--max:1200px;--gutter:24px;--radius:22px;--shadow:0 24px 70px rgba(16,43,70,.12)}
+:root{--navy:#12385a;--navy-deep:#0b2743;--green:#21834a;--green-dark:#17653b;--gold:#e3b43d;--gold-soft:#f8ebc4;--brand-blue:#287cb7;--brand-red:#c94d4d;--ink:#203140;--muted:#687b89;--paper:#f3f7f4;--line:#e1e8e4;--white:#fff;--max:1200px;--gutter:24px;--radius:22px;--shadow:0 24px 70px rgba(18,56,90,.13)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:105px;-webkit-text-size-adjust:100%}body{margin:0;color:var(--ink);font:16px/1.7 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}img{display:block;max-width:100%;height:auto}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{color:inherit}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Manrope,"DM Sans",sans-serif;line-height:1.12;letter-spacing:-.04em;color:var(--navy)}h1{font-size:clamp(2.7rem,5.8vw,5.2rem);font-weight:800}h2{font-size:clamp(2rem,4.2vw,3.5rem);font-weight:800}h3{font-size:1.25rem;font-weight:800}.container{width:min(calc(100% - var(--gutter)*2),var(--max));margin-inline:auto}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:10px 16px;background:var(--navy);color:#fff;border-radius:8px}.skip-link:focus{top:12px}.scroll-progress{position:fixed;top:0;left:0;z-index:300;width:0;height:3px;background:var(--gold);pointer-events:none}
 .utility-bar{background:var(--navy-deep);color:#d9e5eb;font-size:11px;letter-spacing:.025em}.utility-inner{min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:14px}.utility-inner a{color:var(--gold-soft);font-weight:800}
 .site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border-bottom:1px solid rgba(16,43,70,.08)}.header-inner{min-height:86px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:flex;align-items:center;gap:13px;min-width:0}.brand-mark{width:54px;height:54px;flex:0 0 54px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.brand-mark img{width:100%;height:100%;object-fit:cover}.brand-name{display:flex;flex-direction:column;line-height:1.2}.brand-name strong{font:800 15px Manrope,sans-serif;letter-spacing:.025em;color:var(--navy)}.brand-name em{font-style:normal;color:var(--green)}.brand-name small{margin-top:6px;font-size:11px;font-weight:600;color:var(--muted)}.primary-nav{display:flex;align-items:center;gap:clamp(12px,1.7vw,23px)}.primary-nav>a{font-size:12px;font-weight:700;color:#34495a;white-space:nowrap;position:relative}.primary-nav>a:after{content:"";position:absolute;left:0;right:100%;bottom:-8px;height:2px;background:var(--green);transition:right .2s}.primary-nav>a:hover:after{right:0}.nav-tools{display:flex;align-items:center;gap:10px}#language-select{border:1px solid var(--line);border-radius:30px;padding:9px 11px;background:#fff;color:var(--navy);font-size:11px;font-weight:800}.menu-toggle{display:none;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 15px;color:var(--navy);font-weight:800}.menu-icon{display:grid;gap:4px}.menu-icon i{display:block;width:18px;height:2px;background:var(--navy)}
@@ -190,3 +190,47 @@
 .profile-detail ul { padding-left:1.2rem; margin:.5rem 0 0; }
 .profile-detail li { margin:.45rem 0; }
 @media (max-width:700px) { .profile-highlight-grid, .profile-detail-grid { grid-template-columns:1fr; } }
+
+
+/* FEHB logo-led brand system: deep blue, leaf green, golden yellow and a restrained red accent. */
+:root{
+  --brand-primary:var(--navy);
+  --brand-secondary:var(--green);
+  --brand-highlight:var(--gold);
+  --brand-sky:var(--brand-blue);
+}
+::selection{background:var(--gold-soft);color:var(--navy)}
+a:not(.btn):hover{color:var(--brand-secondary)}
+.section-kicker,.eyebrow{color:var(--brand-secondary)}
+.section-kicker:before{background:var(--brand-highlight)}
+.brand-name em{color:var(--brand-secondary)}
+.primary-nav>a:after{background:linear-gradient(90deg,var(--brand-secondary),var(--brand-sky))}
+.btn-primary{background:var(--brand-secondary);box-shadow:0 10px 24px rgba(33,131,74,.2)}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-gold{background:var(--brand-highlight);color:var(--navy)}
+.btn-outline:hover{border-color:var(--brand-sky);color:var(--brand-sky)}
+.section-heading h2 span,.text-green,.highlight-green{color:var(--brand-secondary)}
+.card-icon,.pillar-icon,.approach-step>i{background:var(--gold-soft);color:var(--navy)}
+.program-card:hover,.work-card:hover,.profile-highlight:hover,.profile-detail:hover{border-color:rgba(40,124,183,.28)}
+.program-card,.work-card,.profile-highlight,.profile-detail{border-top-color:rgba(33,131,74,.2)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--brand-sky);outline-offset:3px}
+input:focus,textarea:focus,select:focus{border-color:var(--brand-sky)!important;box-shadow:0 0 0 3px rgba(40,124,183,.12)}
+.cta-band,.site-footer{background:var(--navy-deep)}
+.cta-band .btn-primary{background:var(--brand-highlight);color:var(--navy)}
+.footer-bottom{border-color:rgba(255,255,255,.16)}
+.footer-main a:hover{color:var(--gold)}
+.profile-section{background:linear-gradient(180deg,#f3f7f4 0%,#fff 100%)}
+.profile-highlight,.profile-detail{border-color:rgba(33,131,74,.13)}
+.profile-highlight h3,.profile-detail h3{color:var(--navy)}
+.profile-detail li::marker{color:var(--brand-secondary)}
+.hero-copy .eyebrow i{background:var(--brand-highlight)}
+.hero h1 span{color:var(--gold)}
+.hero-note i{background:var(--gold)}
+.hero-background .slide-caption small{color:var(--gold)}
+.hero-background .slideshow-dot.is-active{background:var(--gold)}
+.hero-background .slideshow-controls{border-color:rgba(227,180,61,.42)}
+.hero-seal{background:var(--brand-secondary);color:var(--gold)}
+.whatsapp-prompt>a{color:var(--brand-secondary)}
+.whatsapp-prompt-close:focus-visible{outline-color:var(--brand-sky)}
+/* Red from the emblem is intentionally reserved for tiny highlights, not large surfaces. */
+.brand-accent-dot{background:var(--brand-red)}
