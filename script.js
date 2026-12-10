@@ -171,7 +171,7 @@
     const email = String(data.get("email") || "").trim();
     const message = String(data.get("message") || "").trim();
     const dictionary = translations[languageSelect.value] || translations.en;
-    if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !message) {
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
       formNote.textContent = dictionary.formError;
       return;
     }
