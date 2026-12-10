@@ -309,3 +309,8 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
   .floating-whatsapp{width:46px;height:46px;right:12px;bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){.reveal{transition:none!important}}
+
+/* Contact form submission states and accessible bot trap. */
+.form-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.form-submit:disabled{opacity:.65;cursor:wait;transform:none}
+.form-note{min-height:1.4em}
